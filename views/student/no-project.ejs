@@ -1,0 +1,9 @@
+<%- include('../partials/head', { pageTitle: 'Dashboard', activeMenu: 'dashboard' }) %>
+<div class="page-head">
+    <div>
+        <h1>Welcome back, <%= user.full_name.split(' ')[0] %></h1>
+        <p class="muted"><%= user.programme_name %></p>
+    </div>
+</div>
+<div class="card empty">You are not in a project yet. The Foundation Centre office adds students to projects.</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,109 @@
+<%# Interface 4: Project Details. Needs: project, members, submissions, evaluations, isMyProject %>
+<%- include('../partials/head', { pageTitle: project.title, activeMenu: isMyProject ? 'my-project' : 'projects' }) %>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/projects">Project Repository</a> › <strong><%= project.title %></strong></nav>
+
+<div class="page-head">
+    <div>
+        <div class="page-title">
+            <h1><%= project.title %></h1>
+            <%- include('../partials/pill', { text: project.status, colour: statusColour(project.status) }) %>
+        </div>
+        <p class="muted"><%= project.category %> · <%= formatSemester(project.semester) %> · Started <%= formatDate(project.start_date) %></p>
+    </div>
+    <% if (isMyProject) { %>
+        <a class="button" href="/submissions/new?project=<%= project.project_id %>">Upload File</a>
+    <% } else if (user.role === 'lecturer') { %>
+        <a class="button" href="/evaluate/<%= project.project_id %>">Evaluate</a>
+    <% } else if (user.role === 'admin') { %>
+        <a class="button" href="/admin/projects/<%= project.project_id %>/edit">Edit project</a>
+    <% } %>
+</div>
+
+<div class="columns columns-details">
+    <div class="stack">
+        <section class="card">
+            <h2>About this project</h2>
+            <p class="text-block"><%= project.description || 'No description yet.' %></p>
+        </section>
+
+        <section class="card">
+            <div class="card-head">
+                <h2>Submissions</h2>
+                <% if (isMyProject) { %><a href="/submissions/new?project=<%= project.project_id %>#previous">See all →</a><% } %>
+            </div>
+            <% if (submissions.length === 0) { %>
+                <p class="muted">No files have been submitted yet.</p>
+            <% } else { %>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Type</th><th>File</th><th>Submitted by</th><th>Date</th></tr></thead>
+                        <tbody>
+                            <% for (const row of submissions.toReversed()) { /* oldest first, as in the prototype */ %>
+                                <tr>
+                                    <td><%- include('../partials/pill', { text: row.submission_type, colour: typeColour(row.submission_type) }) %></td>
+                                    <td class="file-cell"><%- include('../partials/file-link', { file: row, text: row.file_name }) %></td>
+                                    <td><%= row.student_name %></td>
+                                    <td class="muted nowrap"><%= formatDate(row.submitted_at) %></td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            <% } %>
+        </section>
+    </div>
+
+    <div class="stack">
+        <section class="card">
+            <h2>Supervisor</h2>
+            <div class="person">
+                <%- include('../partials/avatar', { name: project.supervisor_name, colour: 'teal' }) %>
+                <div>
+                    <div class="person-name"><%= project.supervisor_name %></div>
+                    <div class="muted small break"><%= project.supervisor_department %> · <%= project.supervisor_email %></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Team members</h2>
+            <% if (members.length === 0) { %><p class="muted">No members yet.</p><% } %>
+            <ul class="rows">
+                <% for (const member of members) { %>
+                    <li>
+                        <span><strong><%= member.full_name %></strong> <span class="muted"><%= member.student_id %></span></span>
+                        <%- include('../partials/pill', { text: member.member_role, colour: roleColour(member.member_role) }) %>
+                    </li>
+                <% } %>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>Evaluation</h2>
+            <% if (evaluations.length === 0) { %>
+                <p class="muted">This project has not been evaluated yet.</p>
+            <% } else { %>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Evaluator</th><th>Report</th><th>Pres.</th><th>Total</th><th>Grade</th></tr></thead>
+                        <tbody>
+                            <% for (const row of evaluations) { %>
+                                <tr>
+                                    <td><%= shortName(row.evaluator_name) %></td>
+                                    <td><%= formatScore(row.report_score) %>/60</td>
+                                    <td><%= formatScore(row.presentation_score) %>/40</td>
+                                    <td><strong><%= formatScore(row.total_score) %></strong></td>
+                                    <td><%- include('../partials/pill', { text: row.grade, colour: gradeColour(row.grade) }) %></td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+                <ul class="rows space-above">
+                    <li><strong>Average score</strong><strong><%= project.avg_score %> / 100</strong></li>
+                </ul>
+            <% } %>
+        </section>
+    </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,30 @@
+<%- include('../partials/head', { pageTitle: 'Students', activeMenu: 'admin-students' }) %>
+<div class="page-head">
+    <div><h1>Students</h1><p class="muted"><%= students.length %> students</p></div>
+    <a class="button" href="/admin/students/new">+ Add Student</a>
+</div>
+<section class="card table-card">
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Matric no.</th><th>Name</th><th>Prog.</th><th>Email</th><th>Intake</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                <% for (const row of students) { const address = '/admin/students/' + encodeURIComponent(row.student_id); %>
+                    <tr>
+                        <td><%= row.student_id %></td>
+                        <td><strong><%= row.full_name %></strong><div class="muted small"><%= row.phone %></div></td>
+                        <td><%- include('../partials/pill', { text: row.programme_code, colour: 'grey' }) %></td>
+                        <td class="break"><%= row.email %></td>
+                        <td class="nowrap"><%= row.intake %></td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="<%= address %>/edit">Edit</a>
+                                <%- include('../partials/delete-button', { action: address + '/delete', question: 'Delete ' + row.full_name + '? This cannot be undone.' }) %>
+                            </div>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</section>
+<%- include('../partials/footer') %>

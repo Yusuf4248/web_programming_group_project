@@ -1,0 +1,35 @@
+<%# Submissions Inbox. Needs: submissions %>
+<%- include('../partials/head', { pageTitle: 'Submissions Inbox', activeMenu: 'inbox' }) %>
+<div class="page-head">
+    <div>
+        <h1>Submissions Inbox</h1>
+        <p class="muted">Latest files from the projects you supervise</p>
+    </div>
+</div>
+
+<section class="card table-card">
+    <% if (submissions.length === 0) { %>
+        <p class="empty">No files have been submitted for your projects yet.</p>
+    <% } else { %>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th>Project</th><th>Type</th><th>File</th><th>Submitted by</th><th>Date</th></tr></thead>
+                <tbody>
+                    <% for (const row of submissions) { %>
+                        <tr>
+                            <td><a href="/projects/<%= row.project_id %>"><%= row.title %></a></td>
+                            <td><%- include('../partials/pill', { text: row.submission_type, colour: typeColour(row.submission_type) }) %></td>
+                            <td class="file-cell">
+                                <%- include('../partials/file-link', { file: row, text: row.file_name }) %> <span class="muted small">v<%= row.version_no %></span>
+                                <% if (row.note) { %><div class="small text-block">Note: <%= row.note %></div><% } %>
+                            </td>
+                            <td><%= row.student_name %></td>
+                            <td class="muted nowrap"><%= formatDateTime(row.submitted_at) %></td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</section>
+<%- include('../partials/footer') %>

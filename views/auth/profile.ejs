@@ -1,0 +1,30 @@
+<%
+  // The details depend on the role: [label, value]
+  const details = {
+    student: [
+      ['Matric number', user.login],
+      ['Programme', user.programme_name + ' (' + user.programme_code + ')'],
+      ['Intake', user.intake], ['Email', user.email], ['Phone', user.phone],
+    ],
+    lecturer: [
+      ['Staff number', user.login], ['Department', user.department], ['Email', user.email], ['Phone', user.phone],
+    ],
+    admin: [['Username', user.login]],
+  };
+%>
+<%- include('../partials/head', { pageTitle: 'Profile', activeMenu: 'profile' }) %>
+<div class="page-head"><h1>Profile</h1></div>
+
+<section class="card form-narrow">
+    <div class="person space-below">
+        <%- include('../partials/avatar', { name: user.full_name, colour: 'teal' }) %>
+        <h2><%= user.full_name %></h2>
+    </div>
+    <table>
+        <% for (const [label, value] of details[user.role]) { %>
+            <tr><td class="muted"><%= label %></td><td class="break"><%= value || '–' %></td></tr>
+        <% } %>
+    </table>
+    <p class="muted small space-above">Is something wrong? The Foundation Centre office can change your details or reset your password.</p>
+</section>
+<%- include('../partials/footer') %>

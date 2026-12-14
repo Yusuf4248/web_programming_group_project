@@ -1,0 +1,22 @@
+<%#
+  Top of every page after login. The page passes:
+    pageTitle   text for the browser tab
+    activeMenu  key of the highlighted link in the sidebar
+  About the EJS tags: "equals" tags escape their text (safe for user data). The
+  "minus" tags are used only to include our own template files.
+%><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= pageTitle %> · Foundation Project Repository</title>
+<%- include('fonts') %>
+    <script src="/js/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+<%- include('sidebar', { activeMenu }) %>
+    <main class="content">
+        <% for (const message of takeFlash()) { %>
+            <div class="alert alert-<%= message.type %>" role="status"><%= message.text %></div>
+        <% } %>

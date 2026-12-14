@@ -1,0 +1,32 @@
+<%# Needs: id (null for a new project), values, errors, lecturers, statuses, categories %>
+<% const isNew = id === null; const heading = isNew ? 'New project' : 'Edit project'; %>
+<%- include('../partials/head', { pageTitle: heading, activeMenu: 'admin-projects' }) %>
+<div class="page-head">
+    <h1><%= heading %></h1>
+    <% if (!isNew) { %><a class="button button-light" href="/admin/projects/<%= id %>/members">Team members</a><% } %>
+</div>
+<form class="card form-narrow" method="post" action="/admin/projects<%= isNew ? '' : '/' + id %>">
+    <%- include('../partials/csrf') %>
+    <% if (errors.form) { %><div class="alert alert-error" role="alert"><%= errors.form %></div><% } %>
+    <div class="form-grid">
+        <div class="form-wide"><%- include('../partials/field', { name: 'title', label: 'Title', required: true, maxlength: 150 }) %></div>
+        <div class="field form-wide <%= errors.description ? 'has-error' : '' %>">
+            <label for="description">Description (optional)</label>
+            <textarea id="description" name="description" maxlength="5000"><%= values.description || '' %></textarea>
+            <% if (errors.description) { %><p class="error"><%= errors.description %></p><% } %>
+        </div>
+        <%- include('../partials/select', { name: 'supervisor_id', label: 'Supervisor', options: lecturers }) %>
+        <%- include('../partials/select', { name: 'status', label: 'Status', options: statuses }) %>
+        <%- include('../partials/field', { name: 'category', label: 'Category', required: true, maxlength: 50, list: 'categories' }) %>
+        <%- include('../partials/field', { name: 'semester', label: 'Semester', required: true, maxlength: 20, placeholder: '2026/2027 S3' }) %>
+        <%- include('../partials/field', { name: 'start_date', label: 'Start date', type: 'date', required: true }) %>
+        <datalist id="categories">
+            <% for (const { category } of categories) { %><option value="<%= category %>"><% } %>
+        </datalist>
+    </div>
+    <div class="form-actions">
+        <a class="button button-light" href="/admin/projects">Cancel</a>
+        <button class="button" type="submit">Save</button>
+    </div>
+</form>
+<%- include('../partials/footer') %>

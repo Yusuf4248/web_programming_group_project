@@ -1,0 +1,29 @@
+<%- include('../partials/head', { pageTitle: 'Programmes', activeMenu: 'admin-programmes' }) %>
+<div class="page-head">
+    <div><h1>Programmes</h1><p class="muted"><%= programmes.length %> foundation programmes</p></div>
+    <a class="button" href="/admin/programmes/new">+ Add Programme</a>
+</div>
+<section class="card table-card">
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Code</th><th>Name</th><th>Duration</th><th>Students</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                <% for (const row of programmes) { %>
+                    <tr>
+                        <td><strong><%= row.programme_code %></strong></td>
+                        <td><%= row.programme_name %></td>
+                        <td><%= row.duration_months %> months</td>
+                        <td><%= row.student_count %></td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="/admin/programmes/<%= row.programme_id %>/edit">Edit</a>
+                                <%- include('../partials/delete-button', { action: '/admin/programmes/' + row.programme_id + '/delete', question: 'Delete ' + row.programme_name + '? This cannot be undone.' }) %>
+                            </div>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</section>
+<%- include('../partials/footer') %>

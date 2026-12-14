@@ -1,0 +1,103 @@
+<%# Interface 5: Submit Work. Data comes from showForm() in src/routes/submissions.js %>
+<% const doneClass = (type) => (submittedTypes.has(type) ? 'done' : ''); %>
+<%- include('../partials/head', { pageTitle: 'New Submission', activeMenu: 'submit' }) %>
+<div class="page-head">
+    <div>
+        <h1>New Submission</h1>
+        <p class="muted"><%= project.title %> · Supervisor: <%= project.supervisor_name %></p>
+    </div>
+</div>
+
+<div class="columns">
+    <form class="card" id="submit-form" method="post" action="/submissions" enctype="multipart/form-data"
+          data-next-versions="<%= JSON.stringify(nextVersions) %>" data-file-prefix="<%= filePrefix %>" data-max-mb="<%= maxFileMb %>">
+        <%- include('../partials/csrf') %>
+        <div class="alert alert-error" id="form-error" role="alert" <%= error ? '' : 'hidden' %>><%= error %></div>
+
+        <div class="form-grid">
+            <div class="field">
+                <label for="project_id">Project</label>
+                <select id="project_id" name="project_id">
+                    <% for (const row of myProjects) { %>
+                        <option value="<%= row.project_id %>" <%= row.project_id === project.project_id ? 'selected' : '' %>><%= row.title %></option>
+                    <% } %>
+                </select>
+            </div>
+            <div class="field">
+                <label for="submission_type">Submission type</label>
+                <select id="submission_type" name="submission_type" required>
+                    <% for (const type of SUBMISSION_TYPES) { %>
+                        <option <%= type === selectedType ? 'selected' : '' %>><%= type %></option>
+                    <% } %>
+                </select>
+            </div>
+
+            <div class="field form-wide">
+                <span class="field-label">Upload file</span>
+                <label class="dropzone" id="dropzone">
+                    <input class="visually-hidden" type="file" id="file" name="file" accept=".pdf,.docx,.pptx" required>
+                    <span class="dropzone-icon" aria-hidden="true">↑</span>
+                    <span><b>Click to browse</b> or drag your file here</span><br>
+                    <span class="muted small">PDF, DOCX or PPTX · maximum <%= maxFileMb %> MB</span>
+                </label>
+                <div class="file-chosen" id="file-chosen" hidden>
+                    <span class="file-type" id="file-type"></span>
+                    <div><strong id="file-name"></strong><br><span class="muted small" id="file-size"></span></div>
+                    <button class="file-remove" type="button" id="file-remove" aria-label="Remove the file">×</button>
+                </div>
+            </div>
+
+            <div class="field">
+                <span class="field-label">Version number</span>
+                <div class="readonly"><output id="version"><%= nextVersions[selectedType] %></output><span class="muted">auto</span></div>
+            </div>
+            <div class="field">
+                <span class="field-label">Submitted by</span>
+                <div class="readonly"><%= user.login %> – <%= user.full_name %></div>
+            </div>
+
+            <div class="field form-wide">
+                <label for="note">Note to supervisor (optional)</label>
+                <textarea id="note" name="note" maxlength="<%= maxNoteLength %>" placeholder="e.g. Chapter 3 has been updated based on your comments…"><%= note %></textarea>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a class="button button-light" href="/student/dashboard">Cancel</a>
+            <button class="button" type="submit">Submit</button>
+        </div>
+    </form>
+
+    <div class="stack">
+        <section class="card">
+            <h2>Submission checklist</h2>
+            <ul class="checklist">
+                <li class="<%= doneClass('Proposal') %>">Proposal submitted</li>
+                <li id="name-check">File named correctly (<%= filePrefix %>_Type_vN)</li>
+                <li class="<%= doneClass('Progress Report') %>">Progress report submitted</li>
+                <li class="<%= doneClass('Final Report') %>">Final report submitted</li>
+                <li class="<%= doneClass('Presentation Slides') %>">Presentation slides submitted</li>
+            </ul>
+        </section>
+
+        <section class="card" id="previous">
+            <h2>Previous submissions</h2>
+            <% if (submissions.length === 0) { %><p class="muted">No files yet. Your first upload will appear here.</p><% } %>
+            <ul class="rows">
+                <% for (const row of submissions) {
+                     const isLatest = row.version_no + 1 === nextVersions[row.submission_type]; %>
+                    <li>
+                        <div>
+                            <strong><%- include('../partials/file-link', { file: row, text: row.file_name }) %></strong>
+                            <div class="muted small"><%= row.submission_type %> · v<%= row.version_no %> · <%= formatDate(row.submitted_at) %></div>
+                            <% if (row.note) { %><div class="small text-block">Note: <%= row.note %></div><% } %>
+                        </div>
+                        <%- include('../partials/pill', isLatest ? { text: 'Latest', colour: 'green' } : { text: 'Old', colour: 'grey' }) %>
+                    </li>
+                <% } %>
+            </ul>
+        </section>
+    </div>
+</div>
+<script src="/js/submit.js" defer></script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,73 @@
+<%# Interface 3: Project Repository. Data comes from GET /projects in src/routes/projects.js %>
+<% const heading = isMyList ? 'Supervised Projects' : 'Project Repository'; %>
+<%- include('../partials/head', { pageTitle: heading, activeMenu: isMyList ? 'supervised' : 'projects' }) %>
+<div class="page-head">
+    <div>
+        <h1><%= heading %></h1>
+        <p class="muted"><%= total %> <%= total === 1 ? 'project' : 'projects' %><% if (latest) { %> · <%= formatSemester(latest.semester) %><% } %></p>
+    </div>
+    <a class="button button-light" href="<%= exportLink %>">Export list</a>
+</div>
+
+<form class="filters" method="get" action="/projects" role="search">
+    <input type="search" name="search" value="<%= filters.search %>" placeholder="Search title, student, supervisor…" aria-label="Search by title, student or supervisor">
+    <select name="category" aria-label="Category" data-auto-submit>
+        <option value="">All categories</option>
+        <% for (const { category } of categories) { %>
+            <option <%= category === filters.category ? 'selected' : '' %>><%= category %></option>
+        <% } %>
+    </select>
+    <select name="status" aria-label="Status" data-auto-submit>
+        <option value="">All statuses</option>
+        <% for (const status of PROJECT_STATUSES) { %>
+            <option <%= status === filters.status ? 'selected' : '' %>><%= status %></option>
+        <% } %>
+    </select>
+    <select name="supervisor" aria-label="Supervisor" data-auto-submit>
+        <option value="">All supervisors</option>
+        <% for (const row of supervisors) { %>
+            <option value="<%= row.lecturer_id %>" <%= row.lecturer_id === filters.supervisor ? 'selected' : '' %>><%= row.full_name %></option>
+        <% } %>
+    </select>
+    <noscript><button class="button">Search</button></noscript>
+</form>
+
+<section class="card table-card">
+    <div class="table-scroll">
+        <table>
+            <thead>
+                <tr><th>#</th><th>Project title</th><th>Category</th><th>Supervisor</th><th>Members</th><th>Status</th><th>Avg score</th><th><span class="visually-hidden">Open</span></th></tr>
+            </thead>
+            <tbody>
+                <% for (const row of projects) { %>
+                    <tr>
+                        <td class="muted"><%= row.project_id %></td>
+                        <td>
+                            <div class="row-title"><%= row.title %></div>
+                            <div class="row-text"><%= shorten(row.description || '', 90) %></div>
+                        </td>
+                        <td><%= row.category %></td>
+                        <td><%= row.supervisor_name %></td>
+                        <td><%= row.member_count %></td>
+                        <td><%- include('../partials/pill', { text: row.status, colour: statusColour(row.status) }) %></td>
+                        <td><strong><%= row.avg_score || '–' %></strong></td>
+                        <td><a href="/projects/<%= row.project_id %>">View<span class="visually-hidden"> <%= row.title %></span></a></td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+    <% if (projects.length === 0) { %>
+        <p class="empty">No project matches your search. <a href="/projects">Clear the filters</a></p>
+    <% } else { %>
+        <div class="table-foot">
+            <span>Showing <%= offset + 1 %>–<%= offset + projects.length %> of <%= total %> projects</span>
+            <span class="pages">
+                <% if (previousLink) { %><a href="<%= previousLink %>">‹ Previous</a><% } else { %><span>‹ Previous</span><% } %>
+                <strong><%= page %></strong>
+                <% if (nextLink) { %><a href="<%= nextLink %>">Next ›</a><% } else { %><span>Next ›</span><% } %>
+            </span>
+        </div>
+    <% } %>
+</section>
+<%- include('../partials/footer') %>

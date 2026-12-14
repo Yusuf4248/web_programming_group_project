@@ -1,0 +1,73 @@
+<%
+  // Navy navigation on the left. Each role has its own links: [key, text, address, icon]
+  const menus = {
+    student: [
+      ['dashboard', 'Dashboard', '/student/dashboard', 'home'],
+      ['my-project', 'My Project', '/student/project', 'folder'],
+      ['submit', 'Submissions', '/submissions/new', 'upload'],
+      ['results', 'Evaluation Results', '/student/results', 'check'],
+      ['projects', 'Project Repository', '/projects', 'list'],
+    ],
+    lecturer: [
+      ['dashboard', 'Dashboard', '/lecturer/dashboard', 'home'],
+      ['supervised', 'Supervised Projects', '/projects?supervisor=' + user.id, 'folder'],
+      ['evaluate', 'Evaluate Projects', '/evaluate', 'check'],
+      ['inbox', 'Submissions Inbox', '/lecturer/submissions', 'upload'],
+      ['projects', 'Project Repository', '/projects', 'list'],
+    ],
+    admin: [
+      ['dashboard', 'Dashboard', '/admin', 'home'],
+      ['admin-programmes', 'Programmes', '/admin/programmes', 'book'],
+      ['admin-students', 'Students', '/admin/students', 'user'],
+      ['admin-lecturers', 'Lecturers', '/admin/lecturers', 'user'],
+      ['admin-projects', 'Manage Projects', '/admin/projects', 'folder'],
+      ['projects', 'Project Repository', '/projects', 'list'],
+    ],
+  };
+
+  // Line icons (SVG paths on a 24 x 24 grid)
+  const icons = {
+    home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+    folder: 'M3 6h6l2 2h10v11H3z',
+    upload: 'M12 16V5m-5 5l5-5 5 5M4 19h16',
+    check: 'M5 4h14v16H5zM9 12l2 2 4-4',
+    list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
+    book: 'M5 4h13v16H5zM9 4v16',
+    user: 'M12 11a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',
+    logout: 'M14 4H5v16h9M10 12h10m-4-4l4 4-4 4',
+  };
+  const roleNames = { student: 'Student', lecturer: 'Lecturer', admin: 'Admin' };
+%>
+<aside class="sidebar">
+    <a class="brand" href="/">
+        <span class="brand-mark">FPR</span>
+        <span>Foundation Project Repository</span>
+    </a>
+
+    <nav aria-label="Main menu">
+        <% for (const [key, text, address, icon] of menus[user.role]) { %>
+            <a class="nav-link <%= key === activeMenu ? 'active' : '' %>" href="<%= address %>" <% if (key === activeMenu) { %>aria-current="page"<% } %>>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons[icon] %>"/></svg><%= text %>
+            </a>
+        <% } %>
+
+        <p class="nav-heading">Account</p>
+        <a class="nav-link <%= activeMenu === 'profile' ? 'active' : '' %>" href="/profile">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.user %>"/></svg>Profile
+        </a>
+        <form method="post" action="/logout">
+            <%- include('csrf') %>
+            <button class="nav-link" type="submit">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="<%= icons.logout %>"/></svg>Log out
+            </button>
+        </form>
+    </nav>
+
+    <div class="sidebar-user">
+        <%- include('avatar', { name: user.full_name, colour: user.role === 'student' ? 'blue' : 'teal' }) %>
+        <div>
+            <div class="sidebar-user-name"><%= shortName(user.full_name) %></div>
+            <div class="sidebar-user-info"><%= user.login %> · <%= user.programme_code || roleNames[user.role] %></div>
+        </div>
+    </div>
+</aside>

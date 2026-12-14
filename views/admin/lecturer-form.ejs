@@ -1,0 +1,21 @@
+<%# Needs: id (null for a new lecturer), values, errors %>
+<% const isNew = id === null; const heading = isNew ? 'New lecturer' : 'Edit lecturer'; %>
+<%- include('../partials/head', { pageTitle: heading, activeMenu: 'admin-lecturers' }) %>
+<div class="page-head"><h1><%= heading %></h1></div>
+<form class="card form-narrow" method="post" action="/admin/lecturers<%= isNew ? '' : '/' + id %>">
+    <%- include('../partials/csrf') %>
+    <% if (errors.form) { %><div class="alert alert-error" role="alert"><%= errors.form %></div><% } %>
+    <div class="form-grid">
+        <%- include('../partials/field', { name: 'staff_no', label: 'Staff number', required: true, maxlength: 10, placeholder: 'STF1080' }) %>
+        <%- include('../partials/field', { name: 'full_name', label: 'Full name (with title)', required: true, maxlength: 100 }) %>
+        <%- include('../partials/field', { name: 'email', label: 'Email', type: 'email', required: true, maxlength: 100 }) %>
+        <%- include('../partials/field', { name: 'department', label: 'Department', required: true, maxlength: 100 }) %>
+        <%- include('../partials/field', { name: 'phone', label: 'Phone (optional)', maxlength: 20 }) %>
+        <%- include('../partials/field', { name: 'password', label: isNew ? 'Password' : 'New password', type: 'password', required: isNew, maxlength: 72, hint: isNew ? 'At least 8 characters.' : 'Leave empty to keep the current password.' }) %>
+    </div>
+    <div class="form-actions">
+        <a class="button button-light" href="/admin/lecturers">Cancel</a>
+        <button class="button" type="submit">Save</button>
+    </div>
+</form>
+<%- include('../partials/footer') %>

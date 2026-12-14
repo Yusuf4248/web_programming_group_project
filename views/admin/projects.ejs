@@ -1,0 +1,31 @@
+<%- include('../partials/head', { pageTitle: 'Manage Projects', activeMenu: 'admin-projects' }) %>
+<div class="page-head">
+    <div><h1>Manage Projects</h1><p class="muted"><%= projects.length %> projects</p></div>
+    <a class="button" href="/admin/projects/new">+ Add Project</a>
+</div>
+<section class="card table-card">
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>#</th><th>Title</th><th>Supervisor</th><th>Status</th><th>Members</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                <% for (const row of projects) { const address = '/admin/projects/' + row.project_id; %>
+                    <tr>
+                        <td class="muted"><%= row.project_id %></td>
+                        <td><strong><%= row.title %></strong><div class="muted small"><%= row.category %></div></td>
+                        <td><%= row.supervisor_name %></td>
+                        <td><%- include('../partials/pill', { text: row.status, colour: statusColour(row.status) }) %></td>
+                        <td><%= row.member_count %></td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="<%= address %>/members">Members</a>
+                                <a href="<%= address %>/edit">Edit</a>
+                                <%- include('../partials/delete-button', { action: address + '/delete', question: 'Delete ' + row.title + '? This cannot be undone.' }) %>
+                            </div>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</section>
+<%- include('../partials/footer') %>

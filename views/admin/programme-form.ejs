@@ -1,0 +1,18 @@
+<%# Needs: id (null for a new programme), values, errors %>
+<% const heading = id === null ? 'New programme' : 'Edit programme'; %>
+<%- include('../partials/head', { pageTitle: heading, activeMenu: 'admin-programmes' }) %>
+<div class="page-head"><h1><%= heading %></h1></div>
+<form class="card form-narrow" method="post" action="/admin/programmes<%= id === null ? '' : '/' + id %>">
+    <%- include('../partials/csrf') %>
+    <% if (errors.form) { %><div class="alert alert-error" role="alert"><%= errors.form %></div><% } %>
+    <div class="form-grid">
+        <%- include('../partials/field', { name: 'programme_code', label: 'Code', required: true, maxlength: 10, placeholder: 'FIC' }) %>
+        <%- include('../partials/field', { name: 'duration_months', label: 'Duration (months)', type: 'number', required: true, min: 1, max: 99 }) %>
+        <%- include('../partials/field', { name: 'programme_name', label: 'Name', required: true, maxlength: 100 }) %>
+    </div>
+    <div class="form-actions">
+        <a class="button button-light" href="/admin/programmes">Cancel</a>
+        <button class="button" type="submit">Save</button>
+    </div>
+</form>
+<%- include('../partials/footer') %>

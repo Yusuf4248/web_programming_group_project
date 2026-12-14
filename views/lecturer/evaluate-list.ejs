@@ -1,0 +1,43 @@
+<%# Evaluate Projects: choose a project. Needs: waiting, done %>
+<%- include('../partials/head', { pageTitle: 'Evaluate Projects', activeMenu: 'evaluate' }) %>
+<div class="page-head">
+    <div>
+        <h1>Evaluate Projects</h1>
+        <p class="muted">Choose a project to grade, or update an evaluation you already gave</p>
+    </div>
+</div>
+
+<div class="stack">
+    <section class="card">
+        <h2>Waiting for my evaluation</h2>
+        <% if (waiting.length === 0) { %><p class="muted">Nothing is waiting. You can still open any project from the <a href="/projects">Project Repository</a>.</p><% } %>
+        <ul class="rows">
+            <% for (const row of waiting) { %>
+                <li>
+                    <div>
+                        <strong><%= row.title %></strong> <%- include('../partials/pill', { text: row.status, colour: statusColour(row.status) }) %>
+                        <div class="muted small"><%= row.category %> · Supervisor: <%= row.supervisor_name %></div>
+                    </div>
+                    <a class="button" href="/evaluate/<%= row.project_id %>">Evaluate</a>
+                </li>
+            <% } %>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>My evaluations</h2>
+        <% if (done.length === 0) { %><p class="muted">You have not evaluated a project yet.</p><% } %>
+        <ul class="rows">
+            <% for (const row of done) { %>
+                <li>
+                    <div>
+                        <strong><%= row.title %></strong> <%- include('../partials/pill', { text: row.grade, colour: gradeColour(row.grade) }) %>
+                        <div class="muted small"><%= formatScore(row.total_score) %>/100 · <%= formatDate(row.evaluation_date) %></div>
+                    </div>
+                    <a class="button button-light" href="/evaluate/<%= row.project_id %>">Update</a>
+                </li>
+            <% } %>
+        </ul>
+    </section>
+</div>
+<%- include('../partials/footer') %>

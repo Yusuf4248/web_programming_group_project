@@ -1,0 +1,5 @@
+<%# Small Delete button. It is a POST form because it changes data. Needs: action, question. Optional: label %>
+<form method="post" action="<%= action %>" data-confirm="<%= question %>">
+    <%- include('csrf') %>
+    <button class="link-button link-danger" type="submit"><%= locals.label || 'Delete' %></button>
+</form>

@@ -1,0 +1,11 @@
+<%# One labelled list. Needs: name, label, options = [{ value, text }]  (and values, errors from the page) %>
+<div class="field <%= errors[name] ? 'has-error' : '' %>">
+    <label for="<%= name %>"><%= label %></label>
+    <select id="<%= name %>" name="<%= name %>" required>
+        <option value="">Choose…</option>
+        <% for (const option of options) { %>
+            <option value="<%= option.value %>" <%= String(option.value) === String(values[name]) ? 'selected' : '' %>><%= option.text %></option>
+        <% } %>
+    </select>
+    <% if (errors[name]) { %><p class="error"><%= errors[name] %></p><% } %>
+</div>

@@ -1,0 +1,18 @@
+<%#
+  One labelled input with its error message.
+  Needs:    name, label  (and values, errors from the page)
+  Optional: type, required, readonly, maxlength, min, max, placeholder, list, hint
+  EJS: optional values are read from "locals", because a missing normal name is an error.
+%><%
+  const type = locals.type || 'text';
+  const optional = ['maxlength', 'min', 'max', 'placeholder', 'list'].filter((key) => locals[key] !== undefined);
+%>
+<div class="field <%= errors[name] ? 'has-error' : '' %>">
+    <label for="<%= name %>"><%= label %></label>
+    <input type="<%= type %>" id="<%= name %>" name="<%= name %>" value="<%= type === 'password' ? '' : values[name] || '' %>"
+           <% for (const key of optional) { %><%= key %>="<%= locals[key] %>" <% } %>
+           <% if (type === 'password') { %>autocomplete="new-password"<% } %>
+           <%= locals.required ? 'required' : '' %> <%= locals.readonly ? 'readonly' : '' %>>
+    <% if (locals.hint) { %><p class="hint"><%= hint %></p><% } %>
+    <% if (errors[name]) { %><p class="error"><%= errors[name] %></p><% } %>
+</div>

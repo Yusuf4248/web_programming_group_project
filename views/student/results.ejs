@@ -1,0 +1,48 @@
+<%# Evaluation Results. Needs: results = [{ project, evaluations }] %>
+<%- include('../partials/head', { pageTitle: 'Evaluation Results', activeMenu: 'results' }) %>
+<div class="page-head">
+    <div>
+        <h1>Evaluation Results</h1>
+        <p class="muted">Scores and comments from your evaluators</p>
+    </div>
+</div>
+
+<div class="stack">
+    <% if (results.length === 0) { %><div class="card empty">You are not in a project yet.</div><% } %>
+
+    <% for (const { project, evaluations } of results) { %>
+        <section class="card">
+            <div class="card-head">
+                <h2><%= project.title %></h2>
+                <%- include('../partials/pill', { text: project.status, colour: statusColour(project.status) }) %>
+            </div>
+            <% if (evaluations.length === 0) { %>
+                <p class="muted">No evaluation yet. Results appear here after a lecturer has graded the project.</p>
+            <% } else { %>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Evaluator</th><th>Date</th><th>Report</th><th>Presentation</th><th>Total</th><th>Grade</th><th>Comments</th></tr></thead>
+                        <tbody>
+                            <% for (const row of evaluations) { %>
+                                <tr>
+                                    <td><%= row.evaluator_name %></td>
+                                    <td class="muted nowrap"><%= formatDate(row.evaluation_date) %></td>
+                                    <td><%= formatScore(row.report_score) %>/60</td>
+                                    <td><%= formatScore(row.presentation_score) %>/40</td>
+                                    <td><strong><%= formatScore(row.total_score) %></strong></td>
+                                    <td><%- include('../partials/pill', { text: row.grade, colour: gradeColour(row.grade) }) %></td>
+                                    <td class="text-block"><%= row.comments || '–' %></td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="space-above">
+                    <strong>Average score: <%= project.avg_score %> / 100</strong>
+                    <%- include('../partials/pill', { text: gradeFor(project.avg_score), colour: gradeColour(gradeFor(project.avg_score)) }) %>
+                </p>
+            <% } %>
+        </section>
+    <% } %>
+</div>
+<%- include('../partials/footer') %>

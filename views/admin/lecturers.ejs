@@ -1,0 +1,30 @@
+<%- include('../partials/head', { pageTitle: 'Lecturers', activeMenu: 'admin-lecturers' }) %>
+<div class="page-head">
+    <div><h1>Lecturers</h1><p class="muted"><%= lecturers.length %> lecturers</p></div>
+    <a class="button" href="/admin/lecturers/new">+ Add Lecturer</a>
+</div>
+<section class="card table-card">
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Staff no.</th><th>Name</th><th>Department</th><th>Email</th><th>Projects</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody>
+                <% for (const row of lecturers) { %>
+                    <tr>
+                        <td><%= row.staff_no %></td>
+                        <td><strong><%= row.full_name %></strong></td>
+                        <td><%= row.department %></td>
+                        <td class="break"><%= row.email %></td>
+                        <td><%= row.project_count %></td>
+                        <td>
+                            <div class="row-actions">
+                                <a href="/admin/lecturers/<%= row.lecturer_id %>/edit">Edit</a>
+                                <%- include('../partials/delete-button', { action: '/admin/lecturers/' + row.lecturer_id + '/delete', question: 'Delete ' + row.full_name + '? This cannot be undone.' }) %>
+                            </div>
+                        </td>
+                    </tr>
+                <% } %>
+            </tbody>
+        </table>
+    </div>
+</section>
+<%- include('../partials/footer') %>

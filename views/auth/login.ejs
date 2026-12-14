@@ -1,0 +1,75 @@
+<%# Interface 1: Login. Needs: tabs, counts, role, login, remember, error, showHelp %><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sign in · Foundation Project Repository</title>
+<%- include('../partials/fonts') %>
+    <script src="/js/login.js" defer></script>
+</head>
+<body class="login-page">
+    <section class="login-intro">
+        <div class="brand">
+            <span class="brand-mark">FPR</span>
+            <span>Foundation Project<br>Repository</span>
+        </div>
+        <div>
+            <p class="login-slogan">Every final semester project, in one place.</p>
+            <p class="login-text">Submit your proposal and reports, follow your supervisor's feedback and see your evaluation results.</p>
+            <dl class="login-counts">
+                <div><dd><%= counts.projects %></dd><dt>Projects</dt></div>
+                <div><dd><%= counts.lecturers %></dd><dt>Supervisors</dt></div>
+                <div><dd><%= counts.students %></dd><dt>Students</dt></div>
+            </dl>
+        </div>
+        <p class="login-centre">Centre for Foundation and General Studies · Albukhary International University</p>
+    </section>
+
+    <main class="login-main">
+        <form class="login-form" method="post" action="/login">
+            <%- include('../partials/csrf') %>
+            <h1>Sign in</h1>
+            <p class="muted">Welcome back. Choose your role to continue.</p>
+
+            <% if (error) { %>
+                <div class="alert alert-error" role="alert"><%= error %></div>
+            <% } else if (showHelp) { %>
+                <div class="alert alert-info" role="status">Passwords are reset by the Foundation Centre office. Please bring your AIU ID card.</div>
+            <% } %>
+
+            <fieldset class="role-tabs">
+                <legend class="visually-hidden">Role</legend>
+                <% for (const [key, info] of Object.entries(tabs)) { %>
+                    <label>
+                        <input type="radio" name="role" value="<%= key %>" <%= key === role ? 'checked' : '' %>
+                               data-label="<%= info.label %>" data-example="<%= info.example %>">
+                        <span><%= info.tab %></span>
+                    </label>
+                <% } %>
+            </fieldset>
+
+            <div class="field">
+                <label for="login" id="login-label"><%= tabs[role].label %></label>
+                <input type="text" id="login" name="login" value="<%= login %>" required autocomplete="username"
+                       placeholder="<%= tabs[role].example %>">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <div class="password-box">
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                    <button type="button" id="toggle-password">Show</button>
+                </div>
+            </div>
+
+            <div class="login-options">
+                <label><input type="checkbox" name="remember" value="1" <%= remember ? 'checked' : '' %>> Remember me</label>
+                <a href="/login?forgot">Forgot password?</a>
+            </div>
+
+            <button class="button button-wide" type="submit">Sign in</button>
+            <p class="login-help">Having trouble? Contact the Foundation Centre office.</p>
+        </form>
+    </main>
+</body>
+</html>

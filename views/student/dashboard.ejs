@@ -1,0 +1,94 @@
+<%# Interface 2: Student Dashboard. Needs: project, submissions, stages, members, activity, deadlines %>
+<% const stagesDone = stages.filter((stage) => stage.done).length; %>
+<%- include('../partials/head', { pageTitle: 'Dashboard', activeMenu: 'dashboard' }) %>
+<div class="page-head">
+    <div>
+        <h1>Welcome back, <%= user.full_name.split(' ')[0] %></h1>
+        <p class="muted"><%= formatSemester(project.semester).replace(', ', ' · ') %> · <%= user.programme_name %></p>
+    </div>
+    <a class="button" href="/submissions/new">+ New Submission</a>
+</div>
+
+<section class="stats" aria-label="Project summary">
+    <div class="card stat">
+        <div class="stat-label">Project status</div>
+        <div class="stat-value"><%- include('../partials/pill', { text: project.status, colour: statusColour(project.status) }) %></div>
+    </div>
+    <div class="card stat">
+        <div class="stat-label">Files submitted</div>
+        <div class="stat-value"><%= submissions.length %></div>
+    </div>
+    <div class="card stat">
+        <div class="stat-label">Average score</div>
+        <div class="stat-value"><% if (project.avg_score) { %><%= formatScore(project.avg_score) %> <small>/100</small><% } else { %>–<% } %></div>
+    </div>
+    <div class="card stat">
+        <div class="stat-label">Grade</div>
+        <div class="stat-value stat-grade"><%= project.avg_score ? gradeFor(project.avg_score) : '–' %></div>
+    </div>
+</section>
+
+<div class="columns">
+    <section class="card">
+        <div class="card-head">
+            <h2>My Project</h2>
+            <a href="/projects/<%= project.project_id %>">View details →</a>
+        </div>
+        <h3 class="project-title"><%= project.title %></h3>
+        <p class="muted small"><%= project.category %> · Started <%= formatDate(project.start_date) %> · Supervisor: <%= project.supervisor_name %></p>
+
+        <div class="progress-head">
+            <strong id="progress-label">Project progress</strong>
+            <span class="muted"><%= stagesDone %> of <%= stages.length %> stages</span>
+        </div>
+        <progress max="<%= stages.length %>" value="<%= stagesDone %>" aria-labelledby="progress-label"></progress>
+        <ul class="stages">
+            <% for (const stage of stages) { %>
+                <li class="<%= stage.done ? 'done' : '' %>"><%= stage.done ? '✓' : '○' %> <%= stage.name %></li>
+            <% } %>
+        </ul>
+
+        <p class="section-label">Team members</p>
+        <div class="people">
+            <% members.forEach((member, index) => { %>
+                <div class="person">
+                    <%- include('../partials/avatar', { name: member.full_name, colour: index % 2 === 0 ? 'teal' : 'blue' }) %>
+                    <div>
+                        <div class="person-name"><%= member.full_name %></div>
+                        <div class="muted small"><%= member.member_role %></div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </section>
+
+    <div class="stack">
+        <section class="card">
+            <h2>Upcoming deadlines</h2>
+            <ul class="rows">
+                <% for (const deadline of deadlines) { %>
+                    <li><span><%= deadline.text %></span><%- include('../partials/pill', { text: deadline.date, colour: deadline.colour }) %></li>
+                <% } %>
+            </ul>
+        </section>
+
+        <section class="card">
+            <h2>Recent activity</h2>
+            <% if (activity.length === 0) { %><p class="muted">Nothing has been submitted yet.</p><% } %>
+            <div class="stack stack-small">
+                <% for (const item of activity) { %>
+                    <div>
+                        <% if (item.kind === 'evaluation') { %>
+                            <strong>Evaluation released</strong> · <%= shortName(item.full_name) %> gave <%= formatScore(item.total_score) %>/100
+                            <div class="muted small"><%= formatDate(item.happened_at) %></div>
+                        <% } else { %>
+                            <strong><%= item.submission_type.charAt(0) + item.submission_type.slice(1).toLowerCase() %> uploaded</strong> by <%= item.full_name %>
+                            <div class="muted small"><%= formatDateTime(item.happened_at) %></div>
+                        <% } %>
+                    </div>
+                <% } %>
+            </div>
+        </section>
+    </div>
+</div>
+<%- include('../partials/footer') %>

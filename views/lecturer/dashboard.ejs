@@ -1,0 +1,71 @@
+<%# Lecturer Dashboard. Needs: supervised, waiting, latest, evaluationCount %>
+<%- include('../partials/head', { pageTitle: 'Dashboard', activeMenu: 'dashboard' }) %>
+<div class="page-head">
+    <div>
+        <h1>Welcome back, <%= shortName(user.full_name) %></h1>
+        <p class="muted"><%= user.login %> · <%= user.department %></p>
+    </div>
+    <a class="button" href="/evaluate">Evaluate Projects</a>
+</div>
+
+<section class="stats" aria-label="Summary">
+    <div class="card stat"><div class="stat-label">Supervised projects</div><div class="stat-value"><%= supervised.length %></div></div>
+    <div class="card stat"><div class="stat-label">Waiting for evaluation</div><div class="stat-value"><%= waiting.length %></div></div>
+    <div class="card stat"><div class="stat-label">Evaluations given</div><div class="stat-value"><%= evaluationCount %></div></div>
+    <div class="card stat"><div class="stat-label">Files from my projects</div><div class="stat-value"><%= supervised.reduce((sum, row) => sum + row.file_count, 0) %></div></div>
+</section>
+
+<div class="columns">
+    <section class="card">
+        <h2>Projects I supervise</h2>
+        <% if (supervised.length === 0) { %>
+            <p class="muted">You do not supervise a project yet.</p>
+        <% } else { %>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Project</th><th>Status</th><th>Files</th><th>Avg</th><th><span class="visually-hidden">Open</span></th></tr></thead>
+                    <tbody>
+                        <% for (const row of supervised) { %>
+                            <tr>
+                                <td><div class="row-title"><%= row.title %></div><div class="muted small"><%= row.category %></div></td>
+                                <td><%- include('../partials/pill', { text: row.status, colour: statusColour(row.status) }) %></td>
+                                <td><%= row.file_count %></td>
+                                <td><strong><%= row.avg_score || '–' %></strong></td>
+                                <td><a href="/projects/<%= row.project_id %>">View</a></td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </section>
+
+    <div class="stack">
+        <section class="card">
+            <h2>Waiting for my evaluation</h2>
+            <% if (waiting.length === 0) { %><p class="muted">Nothing is waiting. Well done!</p><% } %>
+            <ul class="rows">
+                <% for (const row of waiting) { %>
+                    <li>
+                        <div><strong><%= row.title %></strong><div class="muted small">Supervisor: <%= shortName(row.supervisor_name) %> · <%= row.status %></div></div>
+                        <a href="/evaluate/<%= row.project_id %>">Evaluate</a>
+                    </li>
+                <% } %>
+            </ul>
+        </section>
+
+        <section class="card">
+            <div class="card-head"><h2>Latest submissions</h2><a href="/lecturer/submissions">See all →</a></div>
+            <% if (latest.length === 0) { %><p class="muted">No files yet.</p><% } %>
+            <ul class="rows">
+                <% for (const row of latest) { %>
+                    <li>
+                        <div><strong><%= row.file_name %></strong><div class="muted small"><%= row.student_name %> · <%= formatDate(row.submitted_at) %></div></div>
+                        <%- include('../partials/file-link', { file: row, text: 'Open' }) %>
+                    </li>
+                <% } %>
+            </ul>
+        </section>
+    </div>
+</div>
+<%- include('../partials/footer') %>

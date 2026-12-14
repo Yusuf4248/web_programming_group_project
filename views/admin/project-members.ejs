@@ -1,0 +1,47 @@
+<%# Team members of one project. Needs: project, members, students, values, errors %>
+<% const address = '/admin/projects/' + project.project_id; %>
+<%- include('../partials/head', { pageTitle: 'Team members', activeMenu: 'admin-projects' }) %>
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/admin/projects">Manage Projects</a> › <strong><%= project.title %></strong></nav>
+<div class="page-head">
+    <div><h1>Team members</h1><p class="muted"><%= project.title %> · Supervisor: <%= project.supervisor_name %></p></div>
+    <a class="button button-light" href="<%= address %>/edit">Edit project</a>
+</div>
+
+<div class="columns">
+    <section class="card">
+        <h2>Members</h2>
+        <% if (members.length === 0) { %>
+            <p class="muted">No members yet. Add the first one with the form.</p>
+        <% } else { %>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th>Student</th><th>Role</th><th>Joined</th><th><span class="visually-hidden">Actions</span></th></tr></thead>
+                    <tbody>
+                        <% for (const member of members) { %>
+                            <tr>
+                                <td><strong><%= member.full_name %></strong><div class="muted small"><%= member.student_id %></div></td>
+                                <td><%- include('../partials/pill', { text: member.member_role, colour: roleColour(member.member_role) }) %></td>
+                                <td class="muted nowrap"><%= formatDate(member.joined_date) %></td>
+                                <td><%- include('../partials/delete-button', { action: address + '/members/' + member.member_id + '/delete', label: 'Remove', question: 'Remove ' + member.full_name + ' from this project?' }) %></td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </section>
+
+    <form class="card stack stack-small" method="post" action="<%= address %>/members">
+        <%- include('../partials/csrf') %>
+        <h2>Add a member</h2>
+        <% if (errors.form) { %><div class="alert alert-error" role="alert"><%= errors.form %></div><% } %>
+        <%- include('../partials/select', { name: 'student_id', label: 'Student', options: students }) %>
+        <%- include('../partials/field', { name: 'member_role', label: 'Role', required: true, maxlength: 30, list: 'roles', placeholder: 'Developer' }) %>
+        <%- include('../partials/field', { name: 'joined_date', label: 'Joined date', type: 'date', required: true }) %>
+        <datalist id="roles">
+            <% for (const role of ['Team Leader', 'Developer', 'Designer', 'Researcher', 'Data Analyst']) { %><option value="<%= role %>"><% } %>
+        </datalist>
+        <button class="button" type="submit">Add member</button>
+    </form>
+</div>
+<%- include('../partials/footer') %>

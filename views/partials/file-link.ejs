@@ -1,0 +1,4 @@
+<%#
+  Download link of a submission. Needs: file (a submission row), text (link text).
+  Sample records without a real file show plain text.
+%><% if (file.stored_name) { %><a href="/submissions/<%= file.submission_id %>/download" target="_blank"><%= text %></a><% } else if (text === file.file_name) { %><%= text %><% } else { %><span class="muted" title="Sample record without a file">No file</span><% } %>

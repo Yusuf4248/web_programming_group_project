@@ -1,0 +1,97 @@
+<%# Interface 6: Lecturer Evaluation. Data comes from showForm() in src/routes/lecturer.js %>
+<%- include('../partials/head', { pageTitle: 'Evaluate Project', activeMenu: 'evaluate' }) %>
+<div class="page-head">
+    <div>
+        <h1>Evaluate Project</h1>
+        <p class="muted"><a href="/projects/<%= project.project_id %>"><%= project.title %></a> · Members: <%= members.map((member) => member.full_name).join(', ') || 'none' %></p>
+    </div>
+    <%- include('../partials/pill', { text: project.status, colour: statusColour(project.status) }) %>
+</div>
+
+<% if (project.status === 'In Progress') { %>
+    <div class="alert alert-info">This project is still in progress. The final report has not been submitted yet.</div>
+<% } %>
+
+<div class="columns">
+    <form class="card" id="evaluation-form" method="post" action="/evaluate/<%= project.project_id %>" novalidate
+          data-grade-scale="<%= JSON.stringify(gradeScale) %>"
+          data-draft-key="fpr-draft-<%= user.id %>-<%= project.project_id %>"
+          data-saved="<%= justSaved ? '1' : '0' %>" data-has-errors="<%= Object.keys(errors).length > 0 ? '1' : '0' %>">
+        <%- include('../partials/csrf') %>
+        <h2 class="space-below">Evaluation form</h2>
+        <% if (errors.form) { %><div class="alert alert-error" role="alert"><%= errors.form %></div><% } %>
+        <div class="alert alert-info" id="draft-message" role="status" hidden></div>
+
+        <div class="form-grid">
+            <div class="field">
+                <span class="field-label">Evaluator</span>
+                <div class="readonly"><%= user.full_name %></div>
+            </div>
+            <%- include('../partials/field', { name: 'evaluation_date', label: 'Evaluation date', type: 'date', required: true, max: today() }) %>
+
+            <% for (const field of scoreFields) { %>
+                <div class="field form-wide <%= errors[field.name] ? 'has-error' : '' %>">
+                    <label for="<%= field.name %>"><%= field.label %> <span class="label-hint">(out of <%= field.maximum %>)</span></label>
+                    <div class="score-row">
+                        <input type="number" id="<%= field.name %>" name="<%= field.name %>" value="<%= values[field.name] %>"
+                               min="0" max="<%= field.maximum %>" step="0.01" required data-score>
+                        <progress max="<%= field.maximum %>" value="<%= field.score || 0 %>" aria-label="<%= field.label %>"></progress>
+                        <output for="<%= field.name %>"><%= field.score === null ? '–' : field.score %> / <%= field.maximum %></output>
+                    </div>
+                    <p class="error" data-score-error <%= errors[field.name] ? '' : 'hidden' %>>Enter a number from 0 to <%= field.maximum %> (up to 2 decimals).</p>
+                </div>
+            <% } %>
+
+            <div class="field form-wide <%= errors.comments ? 'has-error' : '' %>">
+                <label for="comments">Comments</label>
+                <textarea id="comments" name="comments" maxlength="<%= maxCommentLength %>" rows="4"><%= values.comments %></textarea>
+                <% if (errors.comments) { %><p class="error"><%= errors.comments %></p><% } %>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button class="button button-light" type="button" id="save-draft">Save draft</button>
+            <button class="button" type="submit"><%= isUpdate ? 'Update evaluation' : 'Submit evaluation' %></button>
+        </div>
+    </form>
+
+    <div class="stack">
+        <section class="card total-card" aria-live="polite">
+            <div>
+                <div class="label">Total score (auto)</div>
+                <div><span class="total" id="total"><%= total === null ? '–' : total %></span> <small>/ 100</small></div>
+            </div>
+            <div>
+                <div class="label">Grade</div>
+                <div class="grade" id="grade"><%= total === null ? '–' : gradeFor(total) %></div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Grading scale</h2>
+            <dl class="scale">
+                <% gradeScale.forEach(([minimum, grade], index) => { %>
+                    <div><dt><%= minimum %>–<%= index === 0 ? 100 : gradeScale[index - 1][0] - 1 %></dt><dd><%= grade %></dd></div>
+                <% }) %>
+            </dl>
+        </section>
+
+        <section class="card">
+            <h2>Files to review</h2>
+            <% if (submissions.length === 0) { %><p class="muted">No files have been submitted yet.</p><% } %>
+            <ul class="rows">
+                <% for (const row of submissions) { %>
+                    <li>
+                        <div>
+                            <strong><%= row.file_name %></strong>
+                            <div class="muted small"><%= row.submission_type %> · v<%= row.version_no %> · <%= formatDate(row.submitted_at) %></div>
+                        </div>
+                        <%- include('../partials/file-link', { file: row, text: 'Open' }) %>
+                    </li>
+                <% } %>
+            </ul>
+        </section>
+    </div>
+</div>
+<script src="/js/evaluate.js" defer></script>
+<%- include('../partials/footer') %>

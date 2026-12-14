@@ -1,0 +1,45 @@
+<%# Admin dashboard. Needs: counts, perStatus, withoutProject %>
+<%- include('../partials/head', { pageTitle: 'Dashboard', activeMenu: 'dashboard' }) %>
+<div class="page-head">
+    <div>
+        <h1>Administration</h1>
+        <p class="muted">Manage programmes, people and projects</p>
+    </div>
+    <a class="button" href="/admin/projects/new">+ New Project</a>
+</div>
+
+<section class="stats" aria-label="Summary">
+    <% for (const [label, count, address] of [
+         ['Programmes', counts.programmes, '/admin/programmes'], ['Students', counts.students, '/admin/students'],
+         ['Lecturers', counts.lecturers, '/admin/lecturers'], ['Projects', counts.projects, '/admin/projects']]) { %>
+        <div class="card stat">
+            <div class="stat-label"><%= label %></div>
+            <div class="stat-value"><%= count %></div>
+            <a href="<%= address %>">Manage<span class="visually-hidden"> <%= label %></span> →</a>
+        </div>
+    <% } %>
+</section>
+
+<div class="columns">
+    <section class="card">
+        <h2>Projects by status</h2>
+        <ul class="rows">
+            <% for (const { status, count } of perStatus) { %>
+                <li><%- include('../partials/pill', { text: status, colour: statusColour(status) }) %><strong><%= count %></strong></li>
+            <% } %>
+        </ul>
+    </section>
+    <section class="card">
+        <h2>Students without a project</h2>
+        <% if (withoutProject.length === 0) { %><p class="muted">Every student is in a project.</p><% } %>
+        <ul class="rows">
+            <% for (const row of withoutProject) { %>
+                <li>
+                    <span><strong><%= row.full_name %></strong> <span class="muted"><%= row.student_id %></span></span>
+                    <%- include('../partials/pill', { text: row.programme_code, colour: 'grey' }) %>
+                </li>
+            <% } %>
+        </ul>
+    </section>
+</div>
+<%- include('../partials/footer') %>
